@@ -1964,6 +1964,28 @@ void LightSpritePosition(LIGHT_SPRITE* const l, const INT16 iX, const INT16 iY)
 }
 
 
+void LightSpriteRefresh(LIGHT_SPRITE* const l)
+{
+	Assert(l->uiFlags & LIGHT_SPR_ACTIVE);
+
+	if (l->iX >= WORLD_COLS || l->iY >= WORLD_ROWS) return;
+
+	if (l->uiFlags & LIGHT_SPR_ERASE)
+	{
+		LightErase(l);
+		l->uiFlags &= ~LIGHT_SPR_ERASE;
+		LightSpriteDirty(l);
+	}
+
+	if (l->uiFlags & LIGHT_SPR_ON)
+	{
+		LightDraw(l);
+		l->uiFlags |= LIGHT_SPR_ERASE;
+		LightSpriteDirty(l);
+	}
+}
+
+
 BOOLEAN LightSpriteRoofStatus(LIGHT_SPRITE* const l, BOOLEAN fOnRoof)
 {
 	if ( fOnRoof &&  (l->uiFlags & LIGHT_SPR_ONROOF)) return FALSE;

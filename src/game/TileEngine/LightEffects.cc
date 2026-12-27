@@ -143,14 +143,9 @@ void DecayLightEffects(const UINT32 uiTime, const bool updateSightings)
 
 void UpdateLightCoverageOnStructureChange(GridNo structGridNo, UINT8 rangeExtension)
 {
-	FOR_EACH(LIGHT_SPRITE, lSpr, LightSprites)
+	FOR_EACH_LIGHT_SPRITE(lSpr)
 	{
-		if (lSpr->uiFlags == 0) break;
-		if (!(lSpr->uiFlags & LIGHT_SPR_ACTIVE) ||
-			!(lSpr->uiFlags & LIGHT_SPR_ON))
-		{
-			continue;
-		}
+		if (!(lSpr->uiFlags & LIGHT_SPR_ON)) continue;
 
 		INT16 posY = lSpr->iY;
 		INT16 posX = lSpr->iX;
@@ -159,31 +154,9 @@ void UpdateLightCoverageOnStructureChange(GridNo structGridNo, UINT8 rangeExtens
 
 		if (distance > (MAX_COVERAGE_RANGE + rangeExtension)) continue;
 
-		LIGHTEFFECT* parentLightEffect = nullptr;
-
-		for (LIGHTEFFECT* lEff = gLightEffectData; lEff != gLightEffectData + guiNumLightEffects; ++lEff)
-		{
-			if (!lEff->fAllocated) continue;
-			if (lEff->light == lSpr)
-			{
-				parentLightEffect = lEff;
-				break;
-			}
-		}
-
-		if (parentLightEffect)
-		{
-			UpdateLightingSprite(parentLightEffect);
-		}
-		else
-		{
-			ST::string sprName = lSpr->light_template->internalName;
-			LightSpriteDestroy(lSpr);
-			LIGHT_SPRITE* const updatedSpr = LightSpriteCreate(sprName);
-
-			LightSpritePower(updatedSpr, TRUE);
-			LightSpritePosition(updatedSpr, posX, posY);
-		}
+		// Soldiers, explosions and light effects keep pointers to their light
+		// sprites, so the sprite has to stay in its slot.
+		LightSpriteRefresh(lSpr);
 	}
 }
 

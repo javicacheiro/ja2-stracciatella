@@ -116,6 +116,9 @@ LIGHT_SPRITE* LightSpriteCreate(const ST::string& pName);
 BOOLEAN LightSpriteDestroy(LIGHT_SPRITE* l);
 // Sets the X,Y position (IN TILES) of a light instance.
 void LightSpritePosition(LIGHT_SPRITE* l, INT16 iX, INT16 iY);
+/* Redraws a light in place, to be used when something that blocks light has
+	* changed near it. */
+void LightSpriteRefresh(LIGHT_SPRITE* l);
 // Sets the flag of a light sprite to "fake" (in game for merc navig purposes)
 BOOLEAN LightSpriteFake(LIGHT_SPRITE* l);
 
