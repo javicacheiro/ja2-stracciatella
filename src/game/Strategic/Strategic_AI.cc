@@ -3473,8 +3473,11 @@ static void ReassignAIGroup(GROUP** pGroup)
 			}
 		}
 	}
+	//The patrol groups before this index still have to be considered after the first pass.
+	size_t uiPatrolReloopEnd = gPatrolGroup.size();
 	if( uiReloopLastIndex == NO_LAST_INDEX )
 	{
+		bool fFoundStart = false;
 		//go through the patrol groups
 		for (size_t i = 0; i < gPatrolGroup.size(); i++)
 		{
@@ -3489,22 +3492,19 @@ static void ReassignAIGroup(GROUP** pGroup)
 						SendReinforcementsForPatrol( i, pGroup );
 						return;
 					}
-				}
-				if( uiReloopLastIndex == NO_LAST_INDEX )
-				{
-					uiReloopLastIndex = i - 1;
-					iRandom = 0;
+					if( !fFoundStart )
+					{ //consider all subsequent groups
+						fFoundStart = true;
+						uiPatrolReloopEnd = i;
+						iRandom = 0;
+					}
 				}
 				iRandom -= iWeight;
 			}
 		}
 	}
-	else
-	{
-		uiReloopLastIndex = gPatrolGroup.size() - 1;
-	}
 
-	for (size_t i = 0; i <= uiReloopLastIndex; i++)
+	for (size_t i = 0; i < uiPatrolReloopEnd; i++)
 	{
 		RecalculatePatrolWeight(gPatrolGroup[i]);
 		iWeight = gPatrolGroup[ i ].bWeight;
