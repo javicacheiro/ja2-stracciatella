@@ -2725,7 +2725,11 @@ static INT8 DecideActionBlack(SOLDIERTYPE* pSoldier)
 						// is our gun)
 						pSoldier->inv[HANDPOS].fFlags |= OBJECT_AI_UNUSABLE;
 						// move the gun into another pocket...
-						AutoPlaceObject( pSoldier, &(pSoldier->inv[HANDPOS]), FALSE );
+						if (!AutoPlaceObject( pSoldier, &(pSoldier->inv[HANDPOS]), FALSE ))
+						{
+							// no room for it, checking the same gun again would never end
+							bCanAttack = FALSE;
+						}
 					}
 					else
 					{
