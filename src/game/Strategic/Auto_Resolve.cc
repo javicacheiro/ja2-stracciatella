@@ -559,9 +559,10 @@ static void AssociateEnemiesWithStrategicGroups(void)
 		i->pSoldier->ubGroupID  = 0;
 	}
 
-	ubNumAdmins = gpAR->ubAdmins - pSector->ubNumAdmins;
-	ubNumTroops = gpAR->ubTroops - pSector->ubNumTroops;
-	ubNumElites = gpAR->ubElites - pSector->ubNumElites;
+	// There can be more soldiers in the sector than autoresolve handles
+	ubNumAdmins = std::max(gpAR->ubAdmins - pSector->ubNumAdmins, 0);
+	ubNumTroops = std::max(gpAR->ubTroops - pSector->ubNumTroops, 0);
+	ubNumElites = std::max(gpAR->ubElites - pSector->ubNumElites, 0);
 
 	if( !ubNumElites && !ubNumTroops && !ubNumAdmins )
 	{ //All troops accounted for.
@@ -2063,6 +2064,20 @@ static void MercCellMouseClickCallback(MOUSE_REGION* reg, UINT32 reason)
 static void CalculateRowsAndColumns(void);
 
 
+// Reduce the counts, last one first, so that all enemies fit into the
+// autoresolve array. Returns the total number of enemies.
+static UINT8 LimitNumberOfEnemies(std::initializer_list<UINT8*> const counts)
+{
+	size_t free_cells = gpAR->enemies.size();
+	for (UINT8* const count : counts)
+	{
+		*count      = static_cast<UINT8>(std::min<size_t>(*count, free_cells));
+		free_cells -= *count;
+	}
+	return static_cast<UINT8>(gpAR->enemies.size() - free_cells);
+}
+
+
 //Determine how many players, militia, and enemies that are going at it, and use these values
 //to figure out how many rows and columns we can use.  The will effect the size of the panel.
 static void CalculateAutoResolveInfo(void)
@@ -2072,7 +2087,7 @@ static void CalculateAutoResolveInfo(void)
 	if( gubEnemyEncounterCode != CREATURE_ATTACK_CODE )
 	{
 		GetNumberOfEnemiesInSector(gpAR->ubSector, &gpAR->ubAdmins, &gpAR->ubTroops, &gpAR->ubElites);
-		gpAR->ubEnemies = (UINT8)std::min(gpAR->ubAdmins + gpAR->ubTroops + gpAR->ubElites, 32);
+		gpAR->ubEnemies = LimitNumberOfEnemies({ &gpAR->ubElites, &gpAR->ubTroops, &gpAR->ubAdmins });
 	}
 	else
 	{
@@ -2088,7 +2103,7 @@ static void CalculateAutoResolveInfo(void)
 																				&gpAR->ubYMCreatures, &gpAR->ubYFCreatures,
 																				&gpAR->ubAMCreatures, &gpAR->ubAFCreatures );
 		}
-		gpAR->ubEnemies = (UINT8)std::min(gpAR->ubYMCreatures + gpAR->ubYFCreatures + gpAR->ubAMCreatures + gpAR->ubAFCreatures, 32);
+		gpAR->ubEnemies = LimitNumberOfEnemies({ &gpAR->ubAFCreatures, &gpAR->ubAMCreatures, &gpAR->ubYFCreatures, &gpAR->ubYMCreatures });
 	}
 	gfTransferTacticalOppositionToAutoResolve = FALSE;
 	gpAR->ubCivs = CountAllMilitiaInSector(gpAR->ubSector);
