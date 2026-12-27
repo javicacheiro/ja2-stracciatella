@@ -18,11 +18,11 @@ echo "CI_TARGET: $CI_TARGET"
 echo "## check environment ##"
 if [[ "${CI_REF}" == "refs/heads/nightly" ]]; then
   echo "-- NIGHTLY --"
-  export BUILD_TYPE="ReleaseWithDebInfo"
+  export BUILD_TYPE="RelWithDebInfo"
   export VERSION_TAG="$(date +%Y%m%d)"
 elif [[ "${CI_REF}" == "refs/tags/"* ]]; then
   echo "-- RELEASE --"
-  export BUILD_TYPE="ReleaseWithDebInfo"
+  export BUILD_TYPE="RelWithDebInfo"
   # assumes that the version is already set up correctly
 elif [[ "${CI_REF}" == "refs/pull/"* ]]; then
   export PULL_REQUEST=$(echo "${CI_REF}" | cut -d '/' -f 3)
