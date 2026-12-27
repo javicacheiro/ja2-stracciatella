@@ -555,7 +555,7 @@ static FileString const* GetFirstStringOnThisPage(FileString const* RecordList, 
 	CurrentRecord = RecordList;
 
 	// while we are not on the current page
-	while( iCurrentPage < iPage )
+	while( iCurrentPage < iPage && CurrentRecord != NULL )
 	{
 
 
@@ -585,7 +585,7 @@ static FileString const* GetFirstStringOnThisPage(FileString const* RecordList, 
 		}
 
 		// build record list to this point
-		for (;;)
+		while (CurrentRecord != NULL)
 		{
 			UINT16 const h = IanWrappedStringHeight(usCurrentWidth, ubGap, font, CurrentRecord->pString);
 			if (iCurrentPositionOnThisPage + h >= iPageSize) break;
@@ -922,6 +922,7 @@ static void OpenFirstUnreadFile(void)
 	for (FilesUnit* fu = pFilesListHead; fu; ++i, fu = fu->Next)
 	{
 		if (fu->fRead) continue;
+		giFilesPage        = 0;
 		iHighLightFileLine = i;
 	}
 }
